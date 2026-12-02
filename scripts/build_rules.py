@@ -17,6 +17,11 @@ REGISTRY = json.loads((ROOT / 'sources.json').read_text(encoding='utf-8'))
 SOURCES = {key: 'https://raw.githubusercontent.com/' + value['repository'] + '/' + value['ref'] + '/' + value['path'] for key, value in REGISTRY['inputs'].items()}
 
 DOMAIN = re.compile(r'^[-_a-zA-Z0-9]+(?:\.[-_a-zA-Z0-9]+)*$')
+# Only verified official ad management consoles or authenticated campaign APIs
+# without a third-party tracking pixel role qualify. Exclude no dual-use tracking
+# pixels or ad delivery domains from blocking.
+ADVERTISING_ALLOWLIST = ('ads-api.x.com', 'ads-api.twitter.com', 'ads.twitter.com', 'ads-bidder-api.twitter.com',
+                         'ads.tiktok.com', 'ads.pinterest.com', 'adsapi.snapchat.com')
 # Blocking these, or calling them internal, would lock clients out of rule refresh,
 # encrypted DNS or signing in.
 MUST_STAY_REACHABLE = ('raw.githubusercontent.com', 'github.com', 'api.github.com', 'www.google.com', 'accounts.google.com',
@@ -108,7 +113,8 @@ LOCAL_PRIVATE_LABELS = {'internal', 'localdomain', 'example', 'invalid', 'localh
 
 def advertising_domains(text):
     exact, suffix = domains(text)
-    if not 1000 <= len(exact) + len(suffix) <= 500000:
+    before_count = len(exact) + len(suffix)
+    if not 1000 <= before_count <= 500000:
         raise ValueError('advertising_dataset_empty_or_oversized')
     for name in exact | suffix:
         if '.' not in name or name in BROAD_DOMAIN_BASELINE:
@@ -119,12 +125,18 @@ def advertising_domains(text):
             pass
         else:
             raise ValueError('advertising_ip_forbidden')
-    for host in ('www.baidu.com', 'www.qq.com', 'login.weixin.qq.com', 'www.taobao.com', 'www.jd.com') + MUST_STAY_REACHABLE:
+    excluded = {name for name in exact | suffix if any(parent in ADVERTISING_ALLOWLIST for parent in parents(name))}
+    exact.difference_update(excluded)
+    suffix.difference_update(excluded)
+    excluded_count = before_count - len(exact) - len(suffix)
+    # A broader suffix could still block a console. Fail instead of removing the parent.
+    protected = ('www.baidu.com', 'www.qq.com', 'login.weixin.qq.com', 'www.taobao.com', 'www.jd.com')
+    for host in protected + MUST_STAY_REACHABLE + ADVERTISING_ALLOWLIST:
         if matches(host, exact, suffix):
             raise ValueError('advertising_blocks_protected_site')
     if not matches('ad.doubleclick.net', exact, suffix):
         raise ValueError('advertising_coverage_lost')
-    return sorted(exact), sorted(suffix)
+    return sorted(exact), sorted(suffix), excluded_count
 
 
 def private_domains(text):
@@ -141,7 +153,7 @@ def private_domains(text):
 
 
 def build(raw, output, versions=None):
-    ad_exact, ad_suffix = advertising_domains(raw['advertising_domains'])
+    ad_exact, ad_suffix, excluded_ad_count = advertising_domains(raw['advertising_domains'])
     exact, suffix = domains(raw['china_domains'])
     if len(exact) + len(suffix) <= 1000:
         raise ValueError('china_domain_dataset_empty_or_truncated')
@@ -215,6 +227,7 @@ def build(raw, output, versions=None):
                    'adblock_domains': len(ad_exact) + len(ad_suffix),
                    'private_domains': len(private_exact) + len(private_suffix)},
         'excluded_overseas_domain_entries': excluded_count,
+        'excluded_advertising_domain_entries': excluded_ad_count,
         'files': {name: hashlib.sha256((output / name).read_bytes()).hexdigest()
                   for name in LEGACY_FILES},
         'application_or_country_groups_generated': False,

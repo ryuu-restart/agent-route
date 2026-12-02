@@ -63,6 +63,7 @@ class SourceGenerationTests(unittest.TestCase):
                 self.assertEqual(hashlib.sha256((output / name).read_bytes()).hexdigest(), digest)
             self.assertEqual(manifest['source_sha256']['foreign_domains'], manifest['files']['proxy-source.txt'])
             self.assertEqual(manifest['counts']['private_domains'], 3)
+            self.assertEqual(manifest['excluded_advertising_domain_entries'], 0)
             self.assertEqual(json.loads((output / 'manifest.json').read_text()), manifest)
 
     def test_private_source_cannot_empty_or_override_public_and_forced_routes(self):
@@ -83,6 +84,53 @@ class SourceGenerationTests(unittest.TestCase):
                 build(raw, Path(folder))
         with self.assertRaisesRegex(ValueError, 'private_overrides_public_service'):
             private_domains('domain:githubusercontent.com')
+
+    def test_advertising_console_exclusions_apply_to_all_reject_exports(self):
+        consoles = ('ads-api.x.com', 'ads-api.twitter.com', 'ads.twitter.com',
+                    'ads-bidder-api.twitter.com', 'ads.tiktok.com', 'ads.pinterest.com',
+                    'adsapi.snapchat.com')
+        self.assertCountEqual(build_rules.ADVERTISING_ALLOWLIST, consoles)
+        retained = ('ad.doubleclick.net', 'ads-twitter.com', 'ads.linkedin.com', 'ads.bing.com',
+                    'notads-api.x.com', 'ads-api.x.com.example')
+        raw = source_inputs()
+        raw['advertising_domains'] += 'full:x.com\n'
+        raw['advertising_domains'] += ''.join(f'full:{name}\n' for name in retained[1:])
+        with tempfile.TemporaryDirectory() as folder:
+            baseline, candidate = (Path(folder) / name for name in ('baseline', 'candidate'))
+            before = build(raw, baseline)
+            for host in consoles:
+                for name in (host, f'v1.{host}'):
+                    raw['advertising_domains'] += f'full:{name}\ndomain:{name}\n.{name.upper()}\n'
+            build(raw, candidate)
+            manifest = json.loads((candidate / 'manifest.json').read_text(encoding='utf-8'))
+            self.assertEqual(manifest['excluded_advertising_domain_entries'], 4 * len(consoles))
+            self.assertEqual(manifest['counts']['adblock_domains'], before['counts']['adblock_domains'])
+            paths = ('reject.domains', 'reject.list', 'reject.json', 'mihomo/reject.yaml',
+                     'surge/reject.list', 'sing-box/reject.json')
+            for path in paths:
+                with self.subTest(path=path):
+                    self.assertEqual((candidate / path).read_bytes(), (baseline / path).read_bytes())
+        exact, suffix, _ = build_rules.advertising_domains(raw['advertising_domains'])
+        for host in (*retained, 'x.com'):
+            with self.subTest(host=host):
+                self.assertTrue(build_rules.matches(host, exact, suffix))
+        for host in consoles:
+            with self.subTest(host=host):
+                self.assertFalse(build_rules.matches(host, exact, suffix))
+                self.assertFalse(build_rules.matches(f'v1.{host}', exact, suffix))
+
+    def test_advertising_parent_suffix_cannot_block_an_excluded_console(self):
+        for parent, console in (('x.com', 'ads-api.x.com'), ('tiktok.com', 'ads.tiktok.com')):
+            raw = source_inputs()
+            raw['advertising_domains'] += f'domain:{parent}\nfull:{console}\n'
+            with self.subTest(parent=parent):
+                with self.assertRaisesRegex(ValueError, '^advertising_blocks_protected_site$'):
+                    build_rules.advertising_domains(raw['advertising_domains'])
+                with tempfile.TemporaryDirectory() as folder:
+                    output = Path(folder) / 'candidate'
+                    with self.assertRaisesRegex(ValueError, '^advertising_blocks_protected_site$'):
+                        build(raw, output)
+                    self.assertFalse(output.exists())
 
     def test_losing_core_overseas_coverage_is_refused(self):
         raw = source_inputs()
