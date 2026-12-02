@@ -45,6 +45,7 @@ class ArtifactContractTests(unittest.TestCase):
         first = self.index['datasets'][0]
         cases = [
             (self.manifest, 'generated_at_utc', 'invalid time'), (self.index, 'generated_at_utc', '2026-11-21'),
+            (self.manifest, 'excluded_advertising_domain_entries', -1),
             (first['resources']['surge'], 'url', 'not a URI'),
             (first, 'id', 'reject'), (self.index['datasets'][1], 'action', 'DIRECT'),
             (self.index['datasets'][4], 'mihomo_behavior', 'domain'), (self.index, 'order', []),

@@ -254,7 +254,7 @@
       "ref": "release",
       "path": "reject-list.txt",
       "upstream_cadence": "upstream-controlled",
-      "transformation": "conflict filtering, exact/suffix preservation, format conversion; legacy mixed IP exports retained"
+      "transformation": "reviewed exclusions for ad management consoles and authenticated campaign APIs, exact/suffix preservation for remaining domains, format conversion"
     },
     "private_domains": {
       "repository": "Loyalsoldier/domain-list-custom",
