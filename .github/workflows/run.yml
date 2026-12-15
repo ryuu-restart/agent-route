@@ -2,11 +2,6 @@ name: AgentRoute verified rules
 
 on:
   workflow_dispatch:
-    inputs:
-      allow_shrink:
-        description: Publish even if a dataset lost over 30 percent (only after checking upstream)
-        type: boolean
-        default: false
   schedule:
     # Beijing 06:30, matching the upstream schedule.
     - cron: '30 22 * * *'
@@ -26,7 +21,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Daily data refreshes reuse reviewed code. Keep macOS on every source change and manual run.
+        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
@@ -58,7 +54,6 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ github.token }}
           AGENTROUTE_RELEASE_REPOSITORY: ${{ github.repository }}
-          AGENTROUTE_ALLOW_SHRINK: ${{ inputs.allow_shrink }}
         run: python3 -B scripts/build_rules.py
       - name: Get pinned native compilers
         run: bash scripts/ci_rule_tools.sh
@@ -106,6 +101,8 @@ jobs:
             sudo apt-get install -y --no-install-recommends bind9-dnsutils
           fi
           python3 -B scripts/check_sing_box_dns.py --sing-box "$RUNNER_TEMP/rule-tools/sing-box"
+      - name: Check guard precedence, proxy failure and rule replacement on loopback
+        run: python3 -B scripts/check_route_failure.py --generated generated --sing-box "$RUNNER_TEMP/rule-tools/sing-box"
   # The only job with write access. It checks out no code and installs nothing:
   # it moves the validated bytes, and only the push step receives an explicit token.
   publish:
@@ -136,6 +133,18 @@ jobs:
             echo "::error::Manifest differs from the build output"
             exit 1
           fi
+          # An old successful build can be rerun after the sync window closes.
+          # Isolated mode prevents importing modules from the downloaded tree.
+          python3 -I - <<'PYTHON'
+          from datetime import datetime, timezone
+          import json
+          with open('manifest.json', encoding='utf-8') as stream:
+              stamp = json.load(stream)['generated_at_utc']
+          published = datetime.fromisoformat(stamp.replace('Z', '+00:00'))
+          age = (datetime.now(timezone.utc) - published).total_seconds()
+          if not -300 <= age <= 172800:
+              raise SystemExit('publication_stale_or_future')
+          PYTHON
           git init --quiet --initial-branch=direct-rules-release
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
