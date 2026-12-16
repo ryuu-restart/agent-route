@@ -43,18 +43,41 @@ class HealthTests(unittest.TestCase):
         with patch('check_release.inspect_release', side_effect=OSError('offline')), patch('builtins.print'):
             self.assertEqual(main(), 2)
 
-    def test_independent_read_only_monitor_and_source_test_matrix(self):
+    def test_independent_read_only_monitor(self):
         health = yaml.safe_load((WORKFLOWS / 'freshness.yml').read_text())
         self.assertEqual(health['permissions'], {'contents': 'read'})
         self.assertTrue(health[True]['schedule'])  # YAML 1.1 reads "on" as True
         self.assertNotIn('needs', health['jobs']['check'])
         self.assertEqual(health['jobs']['check']['runs-on'], 'ubuntu-latest')
-        run = yaml.safe_load((WORKFLOWS / 'run.yml').read_text())
-        jobs = run['jobs']
-        os = jobs['test']['strategy']['matrix']['os']
-        self.assertIn("github.event_name == 'schedule' &&", os)
-        self.assertIn("""'["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]'""", os)
+
+    def test_macos_runs_the_same_suite_independently_of_the_build(self):
+        jobs = yaml.safe_load((WORKFLOWS / 'run.yml').read_text())['jobs']
+        test = jobs['test']
+        self.assertEqual(test['strategy']['matrix'], {'os': ['ubuntu-latest', 'windows-latest']})
+        self.assertEqual(test['runs-on'], '${{ matrix.os }}')
+        self.assertNotIn('needs', test)
+        mac = jobs['macos']
+        self.assertEqual(mac['if'], "github.event_name != 'schedule'")
+        self.assertEqual(mac['runs-on'], 'macos-26-intel')
+        self.assertNotIn('needs', mac)
+        self.assertFalse(mac.get('continue-on-error'))
+        self.assertEqual(mac['steps'], test['steps'])
         self.assertEqual(jobs['build']['needs'], 'test')
         self.assertEqual(jobs['validate']['needs'], 'build')
-        self.assertEqual(jobs['publish']['needs'], ['build', 'validate'])
+        for job in ('test', 'build', 'validate'):
+            self.assertNotIn('if', jobs[job])
+            self.assertFalse(jobs[job].get('continue-on-error'))
+        self.assertTrue(any('check_route_failure.py' in step.get('run', '') for step in jobs['validate']['steps']))
+
+    def test_only_scheduled_publication_can_skip_macos(self):
+        run = yaml.safe_load((WORKFLOWS / 'run.yml').read_text())
+        publish = run['jobs']['publish']
+        self.assertCountEqual(publish['needs'], ['build', 'validate', 'macos'])
+        self.assertEqual(' '.join(publish['if'].split()), (
+            "github.ref == 'refs/heads/master' && !cancelled() && "
+            "needs.build.result == 'success' && needs.validate.result == 'success' && "
+            "((github.event_name == 'schedule' && needs.macos.result == 'skipped') || "
+            "((github.event_name == 'push' || github.event_name == 'workflow_dispatch') && "
+            "needs.macos.result == 'success'))"
+        ))
         self.assertNotIn('allow_shrink', str(run))

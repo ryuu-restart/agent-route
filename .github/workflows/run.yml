@@ -21,10 +21,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Daily data refreshes reuse reviewed code. Keep macOS on every source change and manual run.
-        os: ${{ fromJSON(github.event_name == 'schedule' && '["ubuntu-latest","windows-latest"]' || '["ubuntu-latest","macos-latest","windows-latest"]') }}
+        os: [ubuntu-latest, windows-latest]
     runs-on: ${{ matrix.os }}
-    steps:
+    steps: &offline-tests
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
@@ -35,6 +34,12 @@ jobs:
       - run: python -B -m unittest discover -s scripts -p "test_*.py"
       - run: python -O -B -m unittest discover -s scripts -p "test_*.py"
       - run: python -B scripts/check_contracts.py
+  # A queued Mac must not prevent generation or native validation.
+  macos:
+    name: macOS compatibility (Intel)
+    if: github.event_name != 'schedule'
+    runs-on: macos-26-intel
+    steps: *offline-tests
   # Generate the text once, then compile optional representations from that snapshot.
   build:
     needs: test
@@ -106,8 +111,15 @@ jobs:
   # The only job with write access. It checks out no code and installs nothing:
   # it moves the validated bytes, and only the push step receives an explicit token.
   publish:
-    needs: [build, validate]
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/master'
+    needs: [build, validate, macos]
+    # Only a scheduled refresh intentionally skips macOS. Check each result
+    # explicitly because !cancelled() overrides the implicit success() check.
+    if: >-
+      github.ref == 'refs/heads/master' && !cancelled() &&
+      needs.build.result == 'success' && needs.validate.result == 'success' &&
+      ((github.event_name == 'schedule' && needs.macos.result == 'skipped') ||
+       ((github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+        needs.macos.result == 'success'))
     permissions:
       contents: write
     runs-on: ubuntu-latest

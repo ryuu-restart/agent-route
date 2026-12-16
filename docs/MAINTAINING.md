@@ -12,7 +12,15 @@
 
 开发环境按 requirements-dev.txt 安装固定版本依赖。运行单元测试、优化模式测试、check_contracts.py、原生 validate_native.py；比较同批输入的旧九个数据文件。每日 UTC+8 06:30 计划和手动入口保留。Action 使用完整提交标识，原生工具下载校验 SHA-256。
 
-发布有四步。test 在 PR、master 推送和手动运行时检查 Linux、Windows、macOS。日常定时刷新只跑 Linux 和 Windows，避免 macOS 排队阻断已有代码的数据更新。源码合并前仍应核对三平台结果。build 用标准库生成文本，再以固定原生工具编译可选格式，将含全部格式的候选作为一个工件上传，并记录 ID 和最终清单摘要。validate 按 ID 取回产物，核对摘要、实际文件、索引、清单及原生格式。publish 是唯一有写权限的任务，它取同一 ID 的产物，重新检查清单时间（超过 48 小时或超前超过 5 分钟即停止），在独立目录准备提交，逐项核对 Git 实际收录的文件、模式和内容摘要。最后一步才使用写令牌推送这份提交。PR 只跑前三步。
+Linux 和 Windows 在 `test` 中运行离线测试。两者通过后，`build` 和 `validate` 依次运行，无须等 macOS 分配机器。独立的 `macOS compatibility (Intel)` 使用[标准 Intel 运行器](https://docs.github.com/en/actions/reference/runners/github-hosted-runners#standard-runners-for-public-repositories)和同一套测试步骤。Intel 结果只覆盖该架构。未取得机器时记为未运行，实际测试失败时查对应步骤。合并前逐项核对当前提交的三平台、构建和原生验证结果。
+
+| 触发方式 | macOS 检查 | 发布条件 |
+| --- | --- | --- |
+| PR | 独立运行 | 不发布 |
+| master 推送、手动运行 | 独立运行 | 仅 master，构建、验证和 macOS 均成功 |
+| 每日定时刷新 | 按计划跳过 | 仅 master，构建和验证均成功，macOS 状态为跳过 |
+
+build 用标准库生成文本，再以固定原生工具编译可选格式，将含全部格式的候选作为一个工件上传，并记录 ID 和最终清单摘要。validate 按 ID 取回产物，核对摘要、实际文件、索引、清单及原生格式。publish 是唯一有写权限的任务，它取同一 ID 的产物，重新检查清单时间（超过 48 小时或超前超过 5 分钟即停止），在独立目录准备提交，逐项核对 Git 实际收录的文件、模式和内容摘要。最后一步才使用写令牌推送这份提交。
 
 release 每次发布都新建无父提交。构建在选上游输入前先记下当时的 release 提交，用该提交的索引做缩水比较。发布前再确认本次工作流使用的源码仍是 master 顶端，更新 release 时由 Git 检查它是否仍在构建所见的位置。首次发布只允许创建尚不存在的引用。只要另一份候选抢先发布，旧候选就失去写入资格。此时应从当前 master 发起新构建，重新比较。已离开分支的规则代不保证能从远端找回，可靠的数据回退依赖本地缓存。源码回退使用正常 revert 并保留公开地址。GitHub 重新运行旧任务会沿用原事件的源码提交。[工作流重跑](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs) · [Git 发布租约](https://git-scm.com/docs/git-push)
 
