@@ -15,13 +15,13 @@ from public_formats import BASE_URL, DATASETS, SYNTHETIC
 
 ROOT = Path(__file__).resolve().parents[1]
 FULL = ROOT / 'examples/full'
-TEXT_SUFFIXES = {'.md', '.py', '.json', '.yaml', '.yml', '.conf', '.txt', '.svg'}
+TEXT_SUFFIXES = {'.md', '.py', '.json', '.yaml', '.yml', '.conf', '.txt', '.svg', '.html', '.css', '.js'}
 
 
 def published_text():
     """Every text file this repository publishes, except upstream licences and this file."""
     top = [path for path in ROOT.iterdir() if path.is_file()]
-    nested = [path for folder in ('.github', 'assets', 'docs', 'examples', 'schemas', 'scripts', 'subscriptions')
+    nested = [path for folder in ('.github', 'assets', 'docs', 'examples', 'schemas', 'scripts', 'site', 'subscriptions')
               for path in (ROOT / folder).rglob('*') if path.is_file()]
     for path in sorted(top + nested):
         if path.suffix in TEXT_SUFFIXES and path != Path(__file__).resolve():
@@ -578,6 +578,7 @@ class PublishedTextTests(unittest.TestCase):
     def test_published_text_has_no_internal_wording(self):
         names = dict(published_text())
         for expected in ('README.md', 'NOTICE.md', 'sources.json', 'docs/SYNC.md', 'examples/full/surge.conf',
+                         'site/index.html', 'site/style.css', 'site/app.js', 'site/assets/routes.svg',
                          'schemas/index.schema.json', 'scripts/public_formats.py', '.github/workflows/run.yml'):
             self.assertIn(expected, names)
         for name, text in names.items():

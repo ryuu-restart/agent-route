@@ -54,6 +54,18 @@ WebRTC 防护独立发布三种格式，不改变五类业务规则的十五个�
 
 维护账号的安全就是所有下游的安全：开启两步验证，不把写权限交给不受信任的自动化。`master` 已禁止强推和删除。
 
+## 更新项目首页
+
+[GitHub 首页](../README.md)保留可直接复制的接入提示词和规则表。[官网](https://ryuu-restart.github.io/agent-route/)从同一份提示词、[规则目录](../scripts/rule_catalog.py)和客户端入口生成。网站使用仓库内的静态资源，字标采用 [Manrope](https://github.com/googlefonts/manrope) 的轮廓。
+
+在仓库根目录指定一个尚不存在的输出目录。只需 Python 标准库。
+
+```sh
+python3 -B scripts/build_site.py ../agentroute-pages
+```
+
+改动 [站点模板](../site/)、提示词、客户端入口或规则路径时，先通过单元测试，再核对四个客户端的文件顺序、复制内容、浅色和深色界面及窄屏布局。确认发布范围后，将生成目录中的文件（含 `.nojekyll`）作为 `gh-pages` 分支根目录的内容提交，保留该分支历史。GitHub Pages 从该分支发布。上线后回读官网与 GitHub 首页，确认互链、资源与提示词。仅更新名单时，各直链随 `release` 更新，无需重建网页。
+
 ## 修改规则定义
 
 五类业务规则、WebRTC 防护和 DNS 辅助资源的用途、动作、顺序、格式与路径集中在[规则目录](../scripts/rule_catalog.py)。生成器从这里读取定义。改完目录后运行 `python3 -B scripts/update_rule_catalog.py --write`，更新四份客户端入口、首页规则表、Schema 中对应的约束和单文件同步工具内嵌的下载清单。省略 `--write` 会检查这些文件是否一致。旧版 v1 的顺序另有兼容用例。
