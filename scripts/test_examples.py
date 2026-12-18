@@ -341,6 +341,19 @@ class TemplateTests(unittest.TestCase):
         self.assertIn('rule-set:sr-private', dns['fake-ip-filter'])
         self.assertNotIn('fc00::/7', config['sniffer']['skip-dst-address'])
 
+    def test_mihomo_dns_and_routes_share_the_domain_providers(self):
+        config = yaml.safe_load((FULL / 'mihomo.yaml').read_text(encoding='utf-8'))
+        policy = config['dns']['nameserver-policy']
+        rules = config['rules']
+        for provider, action in (('sr-proxy', 'PROXY'), ('sr-direct', 'DIRECT')):
+            self.assertIn(f'RULE-SET,{provider},{action}', rules)
+            resolvers = policy['rule-set:' + provider]
+            self.assertTrue(resolvers)
+            self.assertTrue(all(url.endswith('#' + action) for url in resolvers))
+            self.assertEqual(config['rule-providers'][provider]['behavior'], 'domain')
+        self.assertLess(list(policy).index('rule-set:sr-proxy'), list(policy).index('rule-set:sr-direct'))
+        self.assertEqual(rules[-2:], ['RULE-SET,sr-cn-ip,DIRECT,no-resolve', 'MATCH,PROXY'])
+
     def test_sing_box_template(self):
         config = json.loads((FULL / 'sing-box.json').read_text(encoding='utf-8'))
         rules = config['route']['rules']
