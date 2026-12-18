@@ -55,13 +55,13 @@ Mihomo 选 **YAML**，Surge 和小火箭选 **LIST**，sing-box 选 **JSON**。
 
 <!-- rule-catalog:business -->
 
-| 匹配顺序 | 动作 | 规则文件 |
+| 匹配顺序 | 动作 | 直链 |
 | --- | --- | --- |
-| **01** 内网直连 `private` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/private.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/private.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/private.json) |
-| **02** 广告拦截 `reject` | `REJECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.json) |
-| **03** 海外代理 `proxy` | `PROXY` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/proxy.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/proxy.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/proxy.json) |
-| **04** 国内直连 `direct` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/direct.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/direct.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/direct.json) |
-| **05** 中国 IP 兜底 `cn-ip` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/cn-ip.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/cn-ip.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/cn-ip.json) |
+| **01** 内网直连 `private` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/private.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/private.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/private.json) |
+| **02** 广告拦截 `reject` | `REJECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.json) |
+| **03** 海外代理 `proxy` | `PROXY` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/proxy.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/proxy.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/proxy.json) |
+| **04** 国内直连 `direct` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/direct.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/direct.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/direct.json) |
+| **05** 中国 IP 兜底 `cn-ip` | `DIRECT` | [YAML](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/cn-ip.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/cn-ip.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/cn-ip.json) |
 
 <!-- /rule-catalog:business -->
 
@@ -69,9 +69,9 @@ Mihomo 选 **YAML**，Surge 和小火箭选 **LIST**，sing-box 选 **JSON**。
 
 <!-- rule-catalog:protection -->
 
-| 独立防护 | 动作 | 规则文件 |
+| 独立防护 | 动作 | 直链 |
 | --- | --- | --- |
-| WebRTC 探测拦截 | `REJECT` | [YAML¹](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/webrtc-guard.yaml)&ensp;[LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/webrtc-guard.list)&ensp;[JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/webrtc-guard.json) |
+| WebRTC 探测拦截 | `REJECT` | [YAML¹](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/webrtc-guard.yaml)&thinsp; [LIST](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/webrtc-guard.list)&thinsp; [JSON](https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/webrtc-guard.json) |
 
 <!-- /rule-catalog:protection -->
 

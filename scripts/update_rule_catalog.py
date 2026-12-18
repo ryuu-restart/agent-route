@@ -20,12 +20,12 @@ def subscription(client):
 def readme_table(protection=False):
     # Keep the links in one wrappable cell so narrow readers can see every format.
     heading = '独立防护' if protection else '匹配顺序'
-    rows = [f'| {heading} | 动作 | 规则文件 |', '| --- | --- | --- |']
+    rows = [f'| {heading} | 动作 | 直链 |', '| --- | --- | --- |']
     for position, rule in enumerate((GUARD,) if protection else BUSINESS, 1):
         label = rule.label if protection else f'**{position:02}** {rule.label} `{rule.id}`'
         links = [f'[{title}]({BASE_URL}{rule.path(fmt)})' for title, fmt in
                  (('YAML¹' if protection else 'YAML', 'mihomo'), ('LIST', 'surge'), ('JSON', 'sing-box'))]
-        rows.append(f'| {label} | `{rule.action}` | ' + '&ensp;'.join(links) + ' |')
+        rows.append(f'| {label} | `{rule.action}` | ' + '&thinsp; '.join(links) + ' |')
     return '\n' + '\n'.join(rows) + '\n'
 
 
