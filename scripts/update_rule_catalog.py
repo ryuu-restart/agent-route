@@ -29,12 +29,12 @@ def readme_clients():
         lines.extend(f'<a id="{client}"></a>' for client in clients)
         lines.extend(('', '### ' + title, ''))
         lines.append(' · '.join(f'[{rule.id}]({BASE_URL}{rule.path(fmt)})'
-                                for rule in BUSINESS))
-        lines.extend(('', f'可选 [{GUARD.id}]({BASE_URL}{GUARD.path(fmt)})'))
+                                for rule in BUSINESS) + '<br>')
+        lines.append(f'可选 · [{GUARD.id}]({BASE_URL}{GUARD.path(fmt)})（可能影响通话）')
         for client in clients:
-            name = {'surge': 'Surge ', 'shadowrocket': 'Shadowrocket '}.get(client, '')
+            name = {'surge': 'Surge · ', 'shadowrocket': 'Shadowrocket · '}.get(client, '')
             url = f'https://raw.githubusercontent.com/{REPOSITORY}/master/subscriptions/{client}.json'
-            lines.extend(('', f'[{name}最小示例](docs/CLIENTS.md#{client}) · [{name}索引]({url})'))
+            lines.extend(('', f'{name}**[最小示例](docs/CLIENTS.md#{client})** · [索引]({url})'))
         lines.append('')
     return '\n' + '\n'.join(lines)
 
