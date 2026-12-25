@@ -8,6 +8,9 @@ from rule_catalog import (BASE_URL, BUSINESS, CLIENT_FORMATS, DATASETS, DNS_HELP
                           GUARD, GUARD_SCOPE, ORDER, REPOSITORY, format_variants)
 
 
+CLIENT_NAMES = {'mihomo': 'Mihomo', 'surge': 'Surge', 'shadowrocket': 'Shadowrocket', 'sing-box': 'sing-box'}
+
+
 def subscription(client):
     return {
         'schema_version': 1, 'kind': 'agentroute_rule_subscription', 'client': client,
@@ -31,12 +34,16 @@ def readme_clients():
         lines.append(' · '.join(f'[{rule.id}]({BASE_URL}{rule.path(fmt)})'
                                 for rule in BUSINESS) + '<br>')
         lines.append(f'可选 · [{GUARD.id}]({BASE_URL}{GUARD.path(fmt)})（可能影响通话）')
-        for client in clients:
-            name = {'surge': 'Surge · ', 'shadowrocket': 'Shadowrocket · '}.get(client, '')
-            url = f'https://raw.githubusercontent.com/{REPOSITORY}/master/subscriptions/{client}.json'
-            lines.extend(('', f'{name}**[最小示例](docs/CLIENTS.md#{client})** · [索引]({url})'))
-        lines.append('')
+        examples = ' · '.join(f'[{CLIENT_NAMES[client]}](docs/CLIENTS.md#{client})'
+                              for client in clients)
+        lines.extend(('', f'最小示例 · {examples}', ''))
     return '\n' + '\n'.join(lines)
+
+
+def readme_indexes():
+    root = f'https://raw.githubusercontent.com/{REPOSITORY}/master/subscriptions'
+    links = [f'[{name}]({root}/{client}.json)' for client, name in CLIENT_NAMES.items()]
+    return '\n' + ' · '.join(links) + '\n'
 
 
 def standalone_catalog():
@@ -110,8 +117,10 @@ def sync_catalog_files(root, *, write=False):
 
     readme = root / 'README.md'
     content = readme.read_text(encoding='utf-8')
-    expected[readme] = replace_section(content, '<!-- rule-catalog:clients -->',
-                                       '<!-- /rule-catalog:clients -->', readme_clients())
+    content = replace_section(content, '<!-- rule-catalog:clients -->',
+                              '<!-- /rule-catalog:clients -->', readme_clients())
+    expected[readme] = replace_section(content, '<!-- rule-catalog:indexes -->',
+                                       '<!-- /rule-catalog:indexes -->', readme_indexes())
     sync = root / 'scripts/sync_rules.py'
     expected[sync] = replace_section(sync.read_text(encoding='utf-8'), '# BEGIN GENERATED RULE CATALOG',
                                      '# END GENERATED RULE CATALOG', standalone_catalog())
