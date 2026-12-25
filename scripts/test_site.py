@@ -39,7 +39,10 @@ class SiteTests(unittest.TestCase):
             (mobile, 'assets/routes-mobile.svg'),
             (dark, 'assets/routes-dark.svg'),
         ])
-        self.assertRegex(picture, r'<img src="assets/routes\.svg" width="900" alt="AgentRoute[^"]*">')
+        # Let a failed image collapse to its alt text. Image-only headings leave a blank TOC entry.
+        self.assertIn('<img src="assets/routes.svg" alt="AgentRoute 分流图">', picture)
+        self.assertNotIn('<h1>', README.split('<picture>', 1)[0])
+        self.assertIn('<a id="--------"></a>', README)  # old image heading on GitHub
         for file in re.findall(r'\bsrc(?:set)?="([^"]+)"', picture):
             with self.subTest(file=file):
                 data = (ROOT / file).read_text(encoding='utf-8')
@@ -66,6 +69,14 @@ class SiteTests(unittest.TestCase):
             self.assertIn('SOCKS5', body)
             self.assertIn('UDP', body)
             self.assertIn('Codex', body)
+            self.assertIn('](AGENTS.md)', body)
+            self.assertIn('](examples/README.md)', body)
+            self.assertIn('](docs/FORMATS.md)', body)
+            intro = body.split('```text', 1)[0].split('</picture>')[-1]
+            self.assertIn('AgentRoute', intro)
+            for client in ('Mihomo', 'Surge', 'Shadowrocket', 'sing-box'):
+                self.assertIn(client, intro)
+        self.assertIn('自备节点', zh.split('## 快速开始')[0])
         self.assertIn('](#english)', zh)
         self.assertIn('](#agent-prompt)', zh)
         self.assertIn('拒绝全部 UDP', zh)
@@ -82,6 +93,14 @@ class SiteTests(unittest.TestCase):
                 setup_prompt(f'<a id="agent-prompt"></a>\n{block}\n<a id="rule-subscriptions"></a>')
 
     def test_client_groups_match_the_public_files_and_actions(self):
+        manual = README.split('## 规则直链', 1)[1].split('## VPS', 1)[0]
+        visible, advanced = manual.split(
+            '<details>\n<summary><strong>进阶 · 仅供 Codex 读取的索引</strong></summary>')
+        indexes = advanced.split('</details>', 1)[0]
+        master = BASE_URL.replace('/release/', '/master/')
+        self.assertIn(BASE_URL + 'index.json', indexes)
+        self.assertIn(master + 'AGENTS.md', indexes)
+        self.assertNotIn('subscriptions/', visible)
         for name, fmt in CLIENT_FORMATS.items():
             with self.subTest(client=name):
                 section = README.split(f'<a id="{name}"></a>', 1)[1].split('<!-- /rule-catalog:clients -->')[0]
@@ -92,9 +111,15 @@ class SiteTests(unittest.TestCase):
                 self.assertIn(f'docs/CLIENTS.md#{name}', links)
                 info = json.loads((ROOT / 'subscriptions' / f'{name}.json').read_bytes())
                 self.assertEqual(info['adapter_url'], REPO + '/blob/master/docs/CLIENTS.md#' + name)
-                self.assertIn(BASE_URL.replace('/release/', '/master/') + f'subscriptions/{name}.json', links)
+                url = master + f'subscriptions/{name}.json'
+                self.assertIn(f']({url})', indexes)
+                self.assertEqual(README.count(url), 1)
+        table = visible.split('<details>', 1)[0].split('<!-- rule-catalog:clients -->', 1)[0]
+        self.assertEqual(re.findall(r'^\| ([1-5]) \| `([\w-]+)`', table, re.MULTILINE),
+                         [(str(i), rule.id) for i, rule in enumerate(BUSINESS, 1)])
+        self.assertIn('| 兜底 | 以上都未命中 | **代理** |', table)
         for rule, action in zip(BUSINESS, ('直连', '拦截', '代理', '直连', '直连')):
-            self.assertRegex(README, rf'`{rule.id}` [^→，。\n]*{action}')
+            self.assertRegex(table, rf'`{rule.id}` [^→，。\n]*{action}')
 
     def test_published_files_are_self_contained(self):
         with tempfile.TemporaryDirectory() as tmp:
