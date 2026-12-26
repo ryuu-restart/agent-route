@@ -1,0 +1,370 @@
+{
+  "schema_version": 1,
+  "scope": "public_routing_data_only",
+  "generated_at_utc": "2026-12-26T09:11:54.404438+00:00",
+  "base_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/",
+  "manifest_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/manifest.json",
+  "agent_guide_url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/master/AGENTS.md",
+  "privacy_guide_url": "https://github.com/ryuu-restart/agent-route/blob/master/docs/DNS-WEBRTC.md",
+  "update_interval_seconds": 86400,
+  "max_source_age_seconds": 172800,
+  "order": [
+    "user-and-node-exceptions",
+    "lan",
+    "webrtc-guard",
+    "dns-server-paths",
+    "private",
+    "reject",
+    "proxy",
+    "direct",
+    "cn-ip",
+    "final-proxy"
+  ],
+  "datasets": [
+    {
+      "id": "private",
+      "action": "DIRECT",
+      "mihomo_behavior": "domain",
+      "resources": {
+        "surge": {
+          "path": "surge/private.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/private.list",
+          "sha256": "0a12195dca956080fae8d577186a5760887fda60fdc3f6a08238cd68a32c8045",
+          "entries": 132
+        },
+        "mihomo": {
+          "path": "mihomo/private.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/private.yaml",
+          "sha256": "cf90beec68da49318d2c94b5ccf1cc68b12dad979cc0bbec3ba5afb0b16ebd3a",
+          "entries": 132
+        },
+        "sing-box": {
+          "path": "sing-box/private.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/private.json",
+          "sha256": "8f859e68be575c23468a848b73ef0651505c80dcdf2180e1f2794e638ae637bb",
+          "entries": 132
+        }
+      }
+    },
+    {
+      "id": "reject",
+      "action": "REJECT",
+      "mihomo_behavior": "domain",
+      "resources": {
+        "surge": {
+          "path": "surge/reject.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/reject.list",
+          "sha256": "3d6704442901c5c2dd86bc77801d44f632c7500a12d6049458562c948525962b",
+          "entries": 217884
+        },
+        "mihomo": {
+          "path": "mihomo/reject.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.yaml",
+          "sha256": "30cc7e6cc5f355e8fff3b5b6a4f57dead807725e00e94278e8e71913cc74f6f2",
+          "entries": 217884
+        },
+        "sing-box": {
+          "path": "sing-box/reject.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.json",
+          "sha256": "b2cd1ae9a84c3bc62a998403a295d565e56dae19867dec2ea0a672e62a241eee",
+          "entries": 217884
+        }
+      }
+    },
+    {
+      "id": "proxy",
+      "action": "PROXY",
+      "mihomo_behavior": "domain",
+      "resources": {
+        "surge": {
+          "path": "surge/proxy.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/proxy.list",
+          "sha256": "f5195d81a60f3774d5f6c0fe8406de37a8f014d087211881508cc0958862ebed",
+          "entries": 26908
+        },
+        "mihomo": {
+          "path": "mihomo/proxy.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/proxy.yaml",
+          "sha256": "3540b622bbefa76667dea1a615982f063f33f879b00724523827f1420a8b00c4",
+          "entries": 26908
+        },
+        "sing-box": {
+          "path": "sing-box/proxy.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/proxy.json",
+          "sha256": "de05822e25f0ca4de04b83797ed44bb0a482f6ec42b70602fa871fa2a9e8f5ea",
+          "entries": 26908
+        }
+      }
+    },
+    {
+      "id": "direct",
+      "action": "DIRECT",
+      "mihomo_behavior": "domain",
+      "resources": {
+        "surge": {
+          "path": "surge/direct.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/direct.list",
+          "sha256": "f6134860ba88066c352a66e4929bf40c75408851dc2dd1547bceabe1cf33d0ee",
+          "entries": 109835
+        },
+        "mihomo": {
+          "path": "mihomo/direct.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/direct.yaml",
+          "sha256": "4cec1851a95b9ef65c5c9103d736937be473b167c52bc64d2a3fc422afdc2a5c",
+          "entries": 109835
+        },
+        "sing-box": {
+          "path": "sing-box/direct.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/direct.json",
+          "sha256": "e733c9541478257c2b2faf393d683e8f52313711f4bfe4277bc62dd58d92de94",
+          "entries": 109835
+        }
+      }
+    },
+    {
+      "id": "cn-ip",
+      "action": "DIRECT",
+      "mihomo_behavior": "ipcidr",
+      "resources": {
+        "surge": {
+          "path": "surge/cn-ip.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/cn-ip.list",
+          "sha256": "8c272e3b98f142ef246d854aa08a2e8746ababb08b291cce5cee601ba0335511",
+          "entries": 5404
+        },
+        "mihomo": {
+          "path": "mihomo/cn-ip.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/cn-ip.yaml",
+          "sha256": "eddef7d5417f8cbd08e1fce4845f90c1d5e8e40e402d616af452be410590cad9",
+          "entries": 5404
+        },
+        "sing-box": {
+          "path": "sing-box/cn-ip.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/cn-ip.json",
+          "sha256": "7ec6ac69c91536612090b905417a3a25a9ca8044970ae882b0f7ecf15daa7386",
+          "entries": 5404
+        }
+      }
+    }
+  ],
+  "domestic_coverage": {
+    "usable_entries": 8107,
+    "direct_cn_names": 1792,
+    "direct_cn_suffixes": 1726
+  },
+  "protections": [
+    {
+      "id": "webrtc-guard",
+      "action": "REJECT",
+      "mihomo_behavior": "classical",
+      "scope": "common_stun_ports_and_domain_keywords",
+      "ports": [
+        3478,
+        5349,
+        19302,
+        19303,
+        19304,
+        19305,
+        19306,
+        19307,
+        19308,
+        19309
+      ],
+      "domain_keywords": [
+        "stun"
+      ],
+      "requires": [
+        "traffic_captured_by_client",
+        "before_business_rules"
+      ],
+      "limitations": [
+        "not_all_webrtc",
+        "may_affect_calls_and_p2p",
+        "ipv6_capture_requires_device_validation"
+      ],
+      "resources": {
+        "surge": {
+          "path": "surge/webrtc-guard.list",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/surge/webrtc-guard.list",
+          "sha256": "14c84652aaa6ff1612ea84a4ea97c4cccb324a34721024774281f2a074ecc3f9",
+          "entries": 11
+        },
+        "mihomo": {
+          "path": "mihomo/webrtc-guard.yaml",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/webrtc-guard.yaml",
+          "sha256": "34ed50e915b356feb90368b5d5d2df88acda37b53d7ff99a26b68a4e6d3b103f",
+          "entries": 11
+        },
+        "sing-box": {
+          "path": "sing-box/webrtc-guard.json",
+          "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/webrtc-guard.json",
+          "sha256": "d016b8949a2bfabc60efb40184529f2c84834d8344cab662c1f1e441ada51217",
+          "entries": 11
+        }
+      }
+    }
+  ],
+  "helpers": [
+    {
+      "id": "non-cn-ip",
+      "purpose": "sing-box DNS answer filter only; not a routing dataset",
+      "path": "sing-box/non-cn-ip.json",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/non-cn-ip.json",
+      "sha256": "4cac0e54be6f65cd6607e4dd5ffc6e8866dc25f018228799dc6cb6b49fa907e1",
+      "entries": 16563
+    }
+  ],
+  "credentials_required": false,
+  "contains_nodes": false,
+  "schemas": {
+    "index": "https://raw.githubusercontent.com/ryuu-restart/agent-route/master/schemas/index.schema.json",
+    "manifest": "https://raw.githubusercontent.com/ryuu-restart/agent-route/master/schemas/manifest.schema.json"
+  },
+  "sync_tool": {
+    "path": "scripts/sync_rules.py",
+    "minimum_python": "3.11",
+    "commands": [
+      "sync",
+      "verify",
+      "status",
+      "rollback"
+    ],
+    "edits_client_configuration": false
+  },
+  "validation_scope": {
+    "mihomo": "native_compile_and_config",
+    "sing-box": "native_compile_and_config",
+    "surge": "optional_local_check",
+    "shadowrocket": "structure_only"
+  },
+  "format_variants": [
+    {
+      "id": "private",
+      "format": "mrs",
+      "path": "mihomo/private.mrs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/private.mrs",
+      "sha256": "df452ab1bfb572f366f00001fa4525f16f137dc670aed2c60af0100dc397d3ec",
+      "entries": 132
+    },
+    {
+      "id": "reject",
+      "format": "mrs",
+      "path": "mihomo/reject.mrs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/reject.mrs",
+      "sha256": "96e86925caa7fbecd7eb5d2674e2718429e65c61211a387644975a3a60ace695",
+      "entries": 217884
+    },
+    {
+      "id": "proxy",
+      "format": "mrs",
+      "path": "mihomo/proxy.mrs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/proxy.mrs",
+      "sha256": "b40e59f8427d2b353d21df6c00cd1638e62de592e86d14062540111439769690",
+      "entries": 26908
+    },
+    {
+      "id": "direct",
+      "format": "mrs",
+      "path": "mihomo/direct.mrs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/direct.mrs",
+      "sha256": "6891e931017fca5f9e81cd08473ce79e75cd74ad1359a3c3c32b4a87f0a6469c",
+      "entries": 109835
+    },
+    {
+      "id": "cn-ip",
+      "format": "mrs",
+      "path": "mihomo/cn-ip.mrs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/mihomo/cn-ip.mrs",
+      "sha256": "4eb1cd9f0d95c3fafd0dedf9f4b8b8307b4c4a965d332ad72217f4ad2778c247",
+      "entries": 5404
+    },
+    {
+      "id": "private",
+      "format": "srs",
+      "path": "sing-box/private.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/private.srs",
+      "sha256": "23951153c8d241d6636b192e835f6c2c01d9cddcfd12448134a52df82a60607b",
+      "entries": 132
+    },
+    {
+      "id": "reject",
+      "format": "srs",
+      "path": "sing-box/reject.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/reject.srs",
+      "sha256": "4b8fd7ab8ab1ad62571f4a10c1f8b3f5d9bad82acf2cb9442d894302a0d15ad6",
+      "entries": 217884
+    },
+    {
+      "id": "proxy",
+      "format": "srs",
+      "path": "sing-box/proxy.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/proxy.srs",
+      "sha256": "d7c5b0faff7f550351daac85556d77138358b985d18055e2e6ef770f81708ba2",
+      "entries": 26908
+    },
+    {
+      "id": "direct",
+      "format": "srs",
+      "path": "sing-box/direct.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/direct.srs",
+      "sha256": "53a90cd4fb644266208f3542db960385e2d50456b8db53d473651320a465cc21",
+      "entries": 109835
+    },
+    {
+      "id": "cn-ip",
+      "format": "srs",
+      "path": "sing-box/cn-ip.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/cn-ip.srs",
+      "sha256": "f9e5e9a56ec340d6385985be8cccebd19bf9c2d6e1463feaedddbb64e5a47657",
+      "entries": 5404
+    },
+    {
+      "id": "webrtc-guard",
+      "format": "srs",
+      "path": "sing-box/webrtc-guard.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/webrtc-guard.srs",
+      "sha256": "88beed80cb598de0c3c0602882094d493f4ab9f643fb3fa76995082f6e73e276",
+      "entries": 11
+    },
+    {
+      "id": "non-cn-ip",
+      "format": "srs",
+      "path": "sing-box/non-cn-ip.srs",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/sing-box/non-cn-ip.srs",
+      "sha256": "ecd905ccb7c4ffead13a9dcfdb037fd0389285e8d6469f416419991ac884cc6e",
+      "entries": 16563
+    },
+    {
+      "id": "private",
+      "format": "domain-set",
+      "path": "private.domains",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/private.domains",
+      "sha256": "d2028cded1294f9851d04263e111df9e94c4b2d262d855e778a8cf77f552392c",
+      "entries": 132
+    },
+    {
+      "id": "reject",
+      "format": "domain-set",
+      "path": "reject.domains",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/reject.domains",
+      "sha256": "05fe81ef62c587126c2874d28881dd2bd88ebe8beed88e02e2990d3b56c64a63",
+      "entries": 217884
+    },
+    {
+      "id": "proxy",
+      "format": "domain-set",
+      "path": "proxy.domains",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/proxy.domains",
+      "sha256": "edf50bc8d3773c3947ca3e3cfc28fef20201e815b80ed1131205d8074e6fc1c8",
+      "entries": 26908
+    },
+    {
+      "id": "direct",
+      "format": "domain-set",
+      "path": "direct.domains",
+      "url": "https://raw.githubusercontent.com/ryuu-restart/agent-route/release/direct.domains",
+      "sha256": "af323be9603bf39340bb1c0547af2c03584f266a9e7fe3d8fcd551ec243bd548",
+      "entries": 109835
+    }
+  ]
+}
