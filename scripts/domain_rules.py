@@ -75,6 +75,22 @@ def domestic_details(text, removed, *, direct, proxy, private, reject):
     new_exact, new_suffix = exclude_foreign(
         candidates | subtrees, subtrees, set(reject[0]), set(reject[1]) | flagged)
     new_exact -= new_suffix
+    # The public rule order evaluates reject before direct. Keep an eligible
+    # domestic suffix broad when the same generation has an explicit reject
+    # child below it, so ordinary children retain their direct route while the
+    # reject child wins at first match. This is deliberately limited to
+    # untagged/@cn details already present in ``subtrees`` and never considers
+    # flagged details, unknown sources, or a broad boundary.
+    reject_entries = set(reject[0]) | set(reject[1])
+    reject_child_parents = {parent for entry in reject_entries for parent in parents(entry)[1:]}
+
+    def has_explicit_reject_child(name):
+        return name in reject_child_parents
+
+    for name in subtrees:
+        if name in new_exact and has_explicit_reject_child(name):
+            new_exact.discard(name)
+            new_suffix.add(name)
     report = {
         'usable_entries': len(exact) + len(suffix), 'flagged_names': len(flagged),
         'pruned_parents': len(roots), 'added_exact': len(new_exact), 'added_suffix': len(new_suffix),
