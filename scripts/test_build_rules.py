@@ -13,7 +13,7 @@ from unittest.mock import MagicMock, patch
 
 import build_rules
 from rule_fixtures import source_inputs
-from build_rules import build, fetch, private_domains, refuse_large_shrink, stale_repositories
+from build_rules import build, domains, fetch, private_domains, refuse_large_shrink, stale_repositories
 
 
 class SourceGenerationTests(unittest.TestCase):
@@ -39,6 +39,39 @@ class SourceGenerationTests(unittest.TestCase):
         complete = self.response(b'data', {'Content-Length': '4'})
         with patch('urllib.request.urlopen', return_value=complete):
             self.assertEqual(fetch('https://raw.githubusercontent.com/a/b/c/d'), 'data')
+
+    def test_domains_accepts_tagged_full_and_domain_entries(self):
+        exact, suffix = domains('\n'.join((
+            'full:exact.example:@cn',
+            'full:advertising.example:@ads',
+            'full:excluded.example:@!cn',
+            'domain:telemetry.example:@ads,@telemetry',
+            'domain:untagged.example',
+            'bare.example',
+            '.dot.example',
+        )))
+        self.assertEqual(exact, {'exact.example', 'advertising.example', 'excluded.example'})
+        self.assertEqual(suffix, {'telemetry.example', 'untagged.example', 'bare.example', 'dot.example'})
+
+    def test_domains_skips_regexp_and_keyword_entries_with_or_without_tags(self):
+        exact, suffix = domains('\n'.join((
+            'regexp:^.+\\.example$:@cn',
+            'keyword:advertising:@ads,@telemetry',
+            'regexp:malformed-but-intentionally-skipped',
+            'keyword:',
+        )))
+        self.assertEqual(exact, set())
+        self.assertEqual(suffix, set())
+
+    def test_domains_rejects_malformed_tags_and_unknown_syntax(self):
+        for line in (
+                'full:example.com:@cn:extra',
+                'domain:example.com:@cn,ads',
+                'full:example.com:cn',
+                'domain::@cn',
+                'unknown:example.com'):
+            with self.subTest(line=line), self.assertRaisesRegex(ValueError, 'invalid_domain_source_line'):
+                domains(line)
 
     def test_build_refuses_a_china_prefix_cut_short(self):
         for line in ('2000::/3', '32.0.0.0/3'):

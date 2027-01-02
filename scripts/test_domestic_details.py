@@ -7,7 +7,7 @@ from unittest.mock import patch
 
 import build_rules
 from build_rules import build, check_source_versions, refuse_large_shrink
-from check_routes import check_routes
+from check_routes import check_routes, read_group
 from domain_rules import domestic_details, matches, parse_details
 from rule_fixtures import source_inputs, source_versions
 
@@ -61,17 +61,49 @@ class DetailSelectionTests(unittest.TestCase):
                                       reject=({'h.cn'}, {'j.cn'}))
         self.assertEqual((exact, suffix), (set(), set()))
 
-    def test_conflicts_below_narrow_to_exact_without_implicit_children(self):
+    def test_conflicts_below_keep_suffix_only_for_explicit_reject_children(self):
         details = ('domain:pay.cn\ndomain:cdn.cn\ndomain:data.cn\ndomain:skip.cn\n'
                    'full:ad.pay.cn:@ads\ndomain:skip.cn:@cn,@telemetry\n'
                    'domain:login.skip.cn\nfull:literal.cn\ndomain:clean.cn:@cn\n')
         exact, suffix, report = self.select(details, reject=({'tracker.cdn.cn'}, {'log.data.cn'}))
-        self.assertEqual(exact, {'pay.cn', 'cdn.cn', 'data.cn', 'literal.cn'})
-        self.assertEqual(suffix, {'clean.cn'})
-        self.assertEqual(report['narrowed_to_exact'], 3)
-        for host in ('ad.pay.cn', 'www.pay.cn', 'tracker.cdn.cn', 'log.data.cn', 'a.log.data.cn',
-                     'login.skip.cn', 'skip.cn', 'www.literal.cn'):
+        self.assertEqual(exact, {'pay.cn', 'literal.cn'})
+        self.assertEqual(suffix, {'cdn.cn', 'data.cn', 'clean.cn'})
+        self.assertEqual(report['narrowed_to_exact'], 1)
+        for host in ('ad.pay.cn', 'www.pay.cn', 'login.skip.cn', 'skip.cn', 'www.literal.cn'):
             self.assertFalse(matches(host, exact, suffix), host)
+        self.assertTrue(matches('www.cdn.cn', exact, suffix))
+        self.assertTrue(matches('www.data.cn', exact, suffix))
+
+    def test_qpic_suffix_keeps_direct_children_while_reject_wins_first(self):
+        raw = source_inputs()
+        raw['advertising_domains'] += 'full:gvideo.qpic.cn\n'
+        raw['advertising_domains'] += 'full:ad.12306.cn\n'
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            manifest = build(raw, root)
+            groups = {name: read_group(root, name) for name in ('private', 'reject', 'proxy', 'direct')}
+
+            def first_match(host):
+                return next((name for name, rules in groups.items() if matches(host, *rules)), 'unlisted')
+
+            self.assertIn('qpic.cn', groups['direct'][1])
+            self.assertIn('12306.cn', groups['direct'][1])
+            self.assertIn('gvideo.qpic.cn', groups['reject'][0])
+            self.assertIn('ad.12306.cn', groups['reject'][0])
+            self.assertEqual(first_match('mmbiz.qpic.cn'), 'direct')
+            self.assertEqual(first_match('api.qpic.cn'), 'direct')
+            self.assertEqual(first_match('gvideo.qpic.cn'), 'reject')
+            self.assertEqual(first_match('kyfw.12306.cn'), 'direct')
+            self.assertEqual(first_match('ad.12306.cn'), 'reject')
+            check_routes(root, manifest['domestic_details'])
+
+    def test_tagged_details_and_broad_boundaries_do_not_keep_reject_conflicts(self):
+        exact, suffix, _ = self.select(
+            'domain:qpic.cn:@ads\nfull:ad.qpic.cn\n'
+            'domain:com.cn\nfull:ad.com.cn\n',
+            reject=({'ad.qpic.cn', 'ad.com.cn'}, set()))
+        self.assertNotIn('qpic.cn', exact | suffix)
+        self.assertNotIn('com.cn', exact | suffix)
 
     def test_public_private_and_wildcard_suffix_boundaries(self):
         text = ('domain:edu.cn\nfull:gov.cn\ndomain:amazonaws.com.cn\ndomain:x.edu.cn\n'

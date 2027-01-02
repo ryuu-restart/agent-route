@@ -72,11 +72,28 @@ def domains(text):
         line = line.strip()
         if not line or line.startswith(('#', '//')):
             continue
-        if line.startswith(('regexp:', 'keyword:')):
+        kind, separator, value = line.partition(':')
+        if kind in ('regexp', 'keyword'):
             continue
-        target = exact if line.startswith('full:') else suffix
-        if line.startswith(('full:', 'domain:')):
-            line = line.split(':', 1)[1]
+        if kind in ('full', 'domain'):
+            if not separator or not value:
+                raise ValueError('invalid_domain_source_line')
+            # v2ray-rules-dat and domain-list-custom append category tags to
+            # selected entries, for example full:host.example:@cn or
+            # domain:host.example:@ads,@telemetry. The tags affect the
+            # upstream list's own consumers, while AgentRoute keeps the
+            # existing full/domain matching semantics.
+            domain, tag_separator, tags = value.partition(':')
+            if tag_separator:
+                tag_parts = tags.split(',')
+                if not tags or any(not re.fullmatch(r'@!?[A-Za-z0-9_-]+', tag) for tag in tag_parts):
+                    raise ValueError('invalid_domain_source_line')
+            target = exact if kind == 'full' else suffix
+            line = domain
+        else:
+            if separator:
+                raise ValueError('invalid_domain_source_line')
+            target = suffix
         if line.startswith('.'):
             line = line[1:]
             target = suffix
